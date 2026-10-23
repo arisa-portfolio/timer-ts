@@ -10,12 +10,13 @@ sequenceDiagram
 
     User->>UI: ドラムロールで時刻を選択する
     User->>UI: 画面のドラムロール以外を押す
-    UI->>Alarm: 設定時刻を渡す
+    UI->>+Alarm: 設定時刻を渡す
+    Alarm-->>-UI: 設定時刻を受け取る
 
     User->>UI: 設定ボタンを押す
-    UI->>Alarm: 登録を依頼
+    UI->>+Alarm: 登録を依頼
     Alarm->>Alarm: アラームを登録
-    Alarm-->>UI: 登録完了
+    Alarm-->>-UI: 登録完了
     UI->>User: 登録済みアラームを表示
 ```
 
@@ -78,8 +79,8 @@ sequenceDiagram
     participant Alarm as アラーム
 
     User->>UI: ゴミ箱アイコンを押す
-    UI->>Alarm: アラームの削除を依頼
+    UI->>+Alarm: アラームの削除を依頼
     Alarm->>Alarm: 登録アラームを削除
-    Alarm-->>UI: 削除完了
+    Alarm-->>-UI: 削除完了
     UI->>User: 一覧を更新
 ```

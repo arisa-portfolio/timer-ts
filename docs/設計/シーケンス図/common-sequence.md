@@ -17,7 +17,7 @@ sequenceDiagram
     UI->>+Alarm: 初期化を依頼
     Alarm-->>-UI: 初期化完了
 
-    UI->>-User: 初期画面を表示
+    UI->>User: 初期画面を表示
 ```
 
 ## 2. 通知が競合する
@@ -44,7 +44,7 @@ sequenceDiagram
     UI->>Notification: 通知終了を通知
 
     Notification->>UI: 待機中のアラーム通知を開始
-    UI->>-User: アラーム通知を表示
+    UI->>User: アラーム通知を表示
     Notification-->>-UI: 通知処理完了
 ```
 
@@ -80,9 +80,7 @@ sequenceDiagram
     UI->>Notification: 通知終了を通知
 
     Notification->>UI: アラームCの通知を開始
-    UI->>-User: アラームCのポップアップを表示
-
-    Notification-->>-UI: 通知処理完了
+    UI->>User: アラームCのポップアップを表示
 ```
 
 ## 4. 通知が待機している状態
