@@ -4,6 +4,7 @@
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User as ユーザー
     participant UI as 画面
     participant Timer as タイマー
@@ -26,6 +27,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    autonumber
     participant Timer as タイマー
     participant Alarm as アラーム
     participant Notification as 通知管理
@@ -54,6 +56,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User as ユーザー
     participant Alarm as アラーム
     participant Notification as 通知管理
@@ -90,6 +93,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    autonumber
     participant Timer as タイマー
     participant Alarm as アラーム
     participant Notification as 通知管理

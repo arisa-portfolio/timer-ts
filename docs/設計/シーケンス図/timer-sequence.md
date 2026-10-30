@@ -4,9 +4,11 @@
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User as ユーザー
     participant UI as 画面
     participant Timer as タイマー
+    participant Notification as 通知管理
 
     User->>+UI: ドラムロールで時間を選択する
     User->>UI: 画面のドラムロール以外を押す
@@ -24,8 +26,9 @@ sequenceDiagram
         UI->>User: 残り時間を表示
     end
 
-    Timer->>-UI: タイマー終了を通知
-    UI->>UI: 通知音を再生
+    Timer->>+Notification: タイマー通知を依頼
+    Notification->>Notification: 通知音を再生
+    Notification->>+UI: タイマー通知を開始
     UI->>User: カウントダウン終了画面を表示
 ```
 
@@ -33,6 +36,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User as ユーザー
     participant UI as 画面
     participant Timer as タイマー
@@ -54,6 +58,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User as ユーザー
     participant UI as 画面
     participant Timer as タイマー
@@ -69,21 +74,23 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor User as ユーザー
     participant UI as 画面
     participant Timer as タイマー
+    participant Notification as 通知管理
     participant History as 履歴
 
-    Timer->>+UI: タイマー終了を通知
-    UI->>UI: 通知音を再生
-    UI->>User: カウントダウン終了画面を表示
-
     User->>UI: 停止ボタンを押す
-    UI->>UI: 通知音を停止
+    UI->>+Notification: 通知停止を依頼
+    Notification->>Notification: 通知音を停止
+    Notification-->>-UI: 通知停止完了
+
     UI->>+Timer: 停止を依頼
-    Timer->>+History: 設定時間を渡す
+    Timer->>Timer: タイマーを停止
+    Timer->>History: 設定時間を渡す
     History->>History: 履歴を保存
-    History-->>-Timer: 保存完了
+    History-->>Timer: 保存完了
     Timer-->>-UI: 停止完了
     UI->>User: 初期画面を表示
 ```
