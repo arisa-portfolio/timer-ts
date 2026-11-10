@@ -1,5 +1,12 @@
 # アラームシーケンス図
 
+| 登場人物 | 主な役割 |
+| :----- | :------- |
+| ユーザー | ボタン操作を行う |
+| 画面 | ユーザー操作を受け取り、画面を表示する |
+| アラーム | 設定時刻の管理、アラームの開始・停止を判断する |
+| 通知管理 | 指示を受けて通知を開始・停止する |
+
 ## 1. アラームを設定して登録する
 
 ```mermaid
@@ -40,11 +47,10 @@ sequenceDiagram
     User->>UI: 停止ボタンを押す
     UI->>Notification: 通知停止を依頼
     Notification->>Notification: 通知音を停止
-    Notification-->>-UI: 通知停止完了
+    Notification->>Alarm: アラーム通知停止を依頼
 
-    UI->>Alarm: 停止を依頼
+    Notification-->>-UI: 通知停止完了
     Alarm->>Alarm: アラームを停止
-    Alarm-->>UI: 停止完了
     UI->>User: 初期画面を表示
 ```
 
