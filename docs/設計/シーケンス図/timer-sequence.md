@@ -10,13 +10,12 @@ sequenceDiagram
     participant Timer as タイマー
     participant Notification as 通知管理
 
-    User->>+UI: ドラムロールで時間を選択する
-    User->>UI: 画面のドラムロール以外を押す
+    User->>+UI: ドラムロールで時間を選択する（00:00:00以外）
     UI->>+Timer: 設定時間を渡す
     Timer-->>-UI: 設定完了
-    UI->>User: 設定完了画面を表示
+    UI->>-User: 開始ボタンを活性化して表示
     
-    User->>UI: 開始ボタンを押す
+    User->>+UI: 開始ボタンを押す
     UI->>+Timer: タイマー開始を依頼
     Timer->>Timer: カウントダウンを開始
 
@@ -29,7 +28,9 @@ sequenceDiagram
     Timer->>+Notification: タイマー通知を依頼
     Notification->>Notification: 通知音を再生
     Notification->>+UI: タイマー通知を開始
-    UI->>User: カウントダウン終了画面を表示
+    Notification-->>-Timer: 通知開始完了
+    Timer-->>-UI: カウントダウン終了
+    UI->>-User: カウントダウン終了画面を表示
 ```
 
 ## 2. タイマーを一時停止して再開する
@@ -66,6 +67,7 @@ sequenceDiagram
     User->>UI: キャンセルボタンを押す
     UI->>+Timer: キャンセルを依頼
     Timer->>Timer: カウントダウンを停止
+    Timer->>Timer: 設定時間を初期値（00:00:00）にリセット
     Timer-->>-UI: キャンセル完了
     UI->>User: 初期画面を表示
 ```
