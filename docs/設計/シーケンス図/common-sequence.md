@@ -9,16 +9,19 @@ sequenceDiagram
     participant UI as 画面
     participant Timer as タイマー
     participant Alarm as アラーム
+    participant Storage as LocalStorage
 
     User->>+UI: アプリを起動する
 
     UI->>+Timer: 初期化を依頼
-    Timer-->>-UI: 初期化完了
+    Timer-->>-UI: 初期化完了（00:00:00）
 
     UI->>+Alarm: 初期化を依頼
+    Alarm->>+Storage: 保存済みアラームの読み込みを依頼
+    Storage-->>-Alarm: アラーム一覧・ON／OFF状態を返却
     Alarm-->>-UI: 初期化完了
 
-    UI->>User: 初期画面を表示
+    UI->>-User: 初期画面を表示（登録済みアラームを反映）
 ```
 
 ## 2. 通知が競合する
@@ -28,26 +31,30 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
+    actor User as ユーザー
+    participant UI as 画面
     participant Timer as タイマー
     participant Alarm as アラーム
     participant Notification as 通知管理
-    participant UI as 画面
-    actor User as ユーザー
 
-    Timer->>+Notification: タイマー通知を依頼
+    Timer->>Notification: タイマー通知を依頼
+    NOtification->>Notification: 通知音を再生
     Notification->>+UI: タイマー通知を開始
     UI->>User: タイマー通知を表示
 
     Alarm->>Notification: アラーム通知を依頼
-    Notification->>Notification: 通知が鳴動中か確認
-    Notification->>Notification: アラーム通知を待機
+    Notification->>Notification: 鳴動中チェック（タイマー鳴動中）
+    Notification->>Notification: アラーム通知を待機リストに追加
 
-    User->>UI: タイマー通知を停止
-    UI->>Notification: 通知終了を通知
+    User->>+UI: 停止ボタンを押す
+    UI->>+Notification: 通知停止を依頼
+    Notification->>Notification: タイマー通知音を停止
+    Notification-->>-UI: 停止完了
 
-    Notification->>UI: 待機中のアラーム通知を開始
-    UI->>User: アラーム通知を表示
-    Notification-->>-UI: 通知処理完了
+    Notification->>Notification: 待機リストからアラーム通知を取り出す
+    Notification->>Notification: アラーム通知音を再生
+    Notification->>+UI: アラーム通知を開始
+    UI->>-User: アラーム通知を表示
 ```
 
 ## 3. 複数のアラーム通知が発生する
@@ -58,32 +65,38 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     actor User as ユーザー
+    participant UI as 画面
     participant Alarm as アラーム
     participant Notification as 通知管理
-    participant UI as 画面
 
-    Alarm->>+Notification: アラームAの通知を依頼
+    Alarm->>Notification: アラームAの通知を依頼
+    Notification->>Notification: 通知音を再生
     Notification->>+UI: アラームAの通知を開始
     UI->>User: アラームAのポップアップを表示
 
     Alarm->>Notification: アラームBの通知を依頼
-    Notification->>Notification: 通知が鳴動中か確認
-    Notification->>Notification: アラームBを待機
+    Notification->>Notification: アラームBを待機リストに追加
 
     Alarm->>Notification: アラームCの通知を依頼
-    Notification->>Notification: アラームCを待機
+    Notification->>Notification: アラームCを待機リストに追加
 
-    User->>UI: アラームAを停止
-    UI->>Notification: 通知終了を通知
+    User->>+UI: アラームAの停止ボタンを押す
+    UI->>+Notification: 通知停止を依頼
+    Notification->>Notification: アラームAの通知音を停止
+    Notification-->>-UI: 停止完了
 
-    Notification->>UI: アラームBの通知を開始
+    Notification->>Notification: アラームBの通知音を再生
+    Notification->>+UI: アラームBの通知を開始
     UI->>User: アラームBのポップアップを表示
 
-    User->>UI: アラームBを停止
-    UI->>Notification: 通知終了を通知
+    User->>+UI: アラームBの停止ボタンを押す
+    UI->>+Notification: 通知停止を依頼
+    Notification->>Notification: アラームBの通知音を停止
+    Notification-->>-UI: 停止完了
 
+    Notification->>Notification: アラームCの通知音を再生
     Notification->>UI: アラームCの通知を開始
-    UI->>User: アラームCのポップアップを表示
+    UI->>-User: アラームCのポップアップを表示
 ```
 
 ## 4. 通知が待機している状態
@@ -94,21 +107,21 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     autonumber
+    actor User as ユーザー
+    participant UI as 画面
     participant Timer as タイマー
     participant Alarm as アラーム
     participant Notification as 通知管理
-    participant UI as 画面
-    actor User as ユーザー
 
-    Timer->>+Notification: タイマー通知を依頼
+    Timer->>Notification: タイマー通知を依頼
     Notification->>+UI: タイマー通知を開始
-    UI->>User: タイマー通知を表示
+    UI->>-User: タイマー通知を表示
 
     Alarm->>Notification: アラームAの通知を依頼
-    Notification->>Notification: アラームAを待機
+    Notification->>Notification: アラームAを待機リストに追加
 
     Alarm->>Notification: アラームBの通知を依頼
-    Notification->>Notification: アラームBを待機
+    Notification->>Notification: アラームBを待機リストに追加
 
-    Note over Notification: 待機中の通知あり
+    Note over Notification: 待機中の通知あり（キューに保持）
 ```
