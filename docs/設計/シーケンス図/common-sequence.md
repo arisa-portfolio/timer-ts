@@ -14,14 +14,16 @@ sequenceDiagram
     User->>+UI: アプリを起動する
 
     UI->>+Timer: 初期化を依頼
+    Timer->>+Storage: 保存済みタイマー履歴の読み込みを依頼
+    Storage-->>-Timer: タイマー履歴を返却
     Timer-->>-UI: 初期化完了（00:00:00）
 
     UI->>+Alarm: 初期化を依頼
     Alarm->>+Storage: 保存済みアラームの読み込みを依頼
     Storage-->>-Alarm: アラーム一覧・ON／OFF状態を返却
-    Alarm-->>-UI: 初期化完了
+    Alarm-->>-UI: 初期化完了（00:00）
 
-    UI->>-User: 初期画面を表示（登録済みアラームを反映）
+    UI->>-User: 初期画面を表示（登録済みアラーム・タイマー履歴を反映）
 ```
 
 ## 2. 通知が競合する
@@ -38,7 +40,7 @@ sequenceDiagram
     participant Notification as 通知管理
 
     Timer->>Notification: タイマー通知を依頼
-    NOtification->>Notification: 通知音を再生
+    Notification->>Notification: 通知音を再生
     Notification->>+UI: タイマー通知を開始
     UI->>User: タイマー通知を表示
 
@@ -124,4 +126,34 @@ sequenceDiagram
     Notification->>Notification: アラームBを待機リストに追加
 
     Note over Notification: 待機中の通知あり（キューに保持）
+```
+
+## 5. タブを切り替える（タイマー ⇄ アラーム）
+
+> タブ切り替え時に、切り替え先の最新データ（アラーム一覧またはタイマー履歴）を LocalStorage から再読み込みして表示更新する。
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as ユーザー
+    participant UI as 画面
+    participant Timer as タイマー
+    participant Alarm as アラーム
+    participant Storage as LocalStorage
+
+    alt アラームタブへ切り替える場合
+        User->>+UI: アラームタブを押す
+        UI->>+Alarm: 最新情報の読み込みを依頼
+        Alarm->>+Storage: 保存済みアラームの読み込みを依頼
+        Storage-->>-Alarm: アラーム一覧・ON／OFF状態を返却
+        Alarm-->>-UI: 読み込み完了
+        UI->>-User: アラーム画面を表示（最新アラーム情報を反映）
+    else タイマータブへ切り替える場合
+        User->>+UI: タイマータブを押す
+        UI->>+Timer: 最新情報の読み込みを依頼
+        Timer->>+Storage: 保存済みタイマー履歴の読み込みを依頼
+        Storage-->>-Timer: タイマー履歴を返却
+        Timer-->>-UI: 読み込み完了
+        UI->>-User: タイマー画面を表示（最新タイマー履歴を反映）
+    end
 ```
