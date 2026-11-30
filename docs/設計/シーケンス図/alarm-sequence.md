@@ -23,14 +23,14 @@ sequenceDiagram
     UI->>-User: 時間設定完了画面を表示
 
     User->>+UI: 設定ボタンを押す
-    UI->>+Alarm: 登録を依頼
+    UI->>+Alarm: 登録を依頼（初期状態: ON）
 
     alt 重複時刻あり または 5件超過の場合
         Alarm->>UI: 登録エラーを通知
         UI->>User: エラーポップアップを表示
     else 登録可能な場合
-        Alarm->>Alarm: アラームを登録
-        Alarm->>+Storage: アラーム一覧を保存（LocalStorage）
+        Alarm->>Alarm: アラームを登録（enabled: true）
+        Alarm->>+Storage: アラーム一覧を保存
         Storage-->>-Alarm: 保存完了
         Alarm->>UI: 登録完了を通知
         UI->>User: 登録済みアラーム一覧を表示
